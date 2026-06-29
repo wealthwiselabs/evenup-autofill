@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { useCaseStore } from '../store/useCaseStore'
+import { cleanFieldCount, fieldsForStage, groupBySection, needsReviewCount, sortNeedsFirst } from '../store/selectors'
+import { cn } from '../lib/cn'
+import { SmartFieldRow } from './SmartFieldRow'
+import { BulkApproveBar } from './BulkApproveBar'
+
+const FLAGGED = new Set(['needs_review', 'conflict', 'missing'])
+
+export function FieldsPanel() {
+  const [filter, setFilter] = useState<'all' | 'needs'>('all')
+  const fields = useCaseStore((s) => s.fields)
+  const stage = useCaseStore((s) => s.currentStage)
+  const bulkApprove = useCaseStore((s) => s.bulkApprove)
+
+  const stageFields = fieldsForStage(fields, stage)
+  const visible = filter === 'needs' ? stageFields.filter((f) => FLAGGED.has(f.status)) : stageFields
+  const groups = groupBySection(sortNeedsFirst(visible))
+  const cleanCount = cleanFieldCount(stageFields)
+  const needsCount = needsReviewCount(stageFields)
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center gap-2">
+        {(['all', 'needs'] as const).map((key) => (
+          <button
+            key={key}
+            onClick={() => setFilter(key)}
+            className={cn(
+              'rounded-md px-3 py-1.5 text-[13px] font-medium',
+              filter === key ? 'bg-brand-blue text-white' : 'bg-surface text-text-muted ring-1 ring-border',
+            )}
+          >
+            {key === 'all' ? 'All' : `Needs review (${needsCount})`}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-4">
+        {Object.entries(groups).map(([section, rows]) => (
+          <div key={section} className="overflow-hidden rounded-lg border border-border bg-surface">
+            <div className="border-b border-border px-4 py-2 text-[13px] font-bold text-text">{section}</div>
+            <div className="divide-y divide-border-soft">
+              {rows.map((field) => (
+                <SmartFieldRow key={field.id} field={field} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {stage === 'intake' && <BulkApproveBar count={cleanCount} onApprove={bulkApprove} />}
+    </div>
+  )
+}

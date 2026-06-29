@@ -29,6 +29,7 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-canvas/60"
         aria-expanded={open}
+        aria-label={field.label}
       >
         <span className="w-48 shrink-0 text-[13px] text-text-muted">{field.label}</span>
         <span className="flex-1 text-[14px] text-text">{field.value}</span>
