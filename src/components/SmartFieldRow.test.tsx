@@ -20,7 +20,7 @@ describe('SmartFieldRow — citation peek (moment 2)', () => {
 })
 
 describe('SmartFieldRow — inline edit', () => {
-  it('edits a field value inline and marks it confirmed', async () => {
+  it('edits a field value inline WITHOUT auto-confirming it', async () => {
     const user = userEvent.setup()
     render(<SmartFieldRow field={field('defendant-name')} />)
     await user.click(screen.getByRole('button', { name: /edit value/i }))
@@ -29,7 +29,8 @@ describe('SmartFieldRow — inline edit', () => {
     await user.type(input, 'Lone Star Logistics, LLC')
     await user.click(screen.getByRole('button', { name: /save/i }))
     expect(field('defendant-name').value).toBe('Lone Star Logistics, LLC')
-    expect(field('defendant-name').status).toBe('confirmed')
+    // editing only changes the value; confirmation stays an explicit, separate step
+    expect(field('defendant-name').status).toBe('auto_accepted')
   })
 })
 

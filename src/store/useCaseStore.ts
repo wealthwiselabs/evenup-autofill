@@ -66,9 +66,9 @@ export const useCaseStore = create<CaseState>((set) => ({
   resolveConflict: (id, value) =>
     set((s) => ({ fields: patch(s.fields, id, { status: 'confirmed', value, confidence: 'high' }) })),
 
-  // A manual edit corrects the value and marks it user-verified (confirmed/high).
-  editField: (id, value) =>
-    set((s) => ({ fields: patch(s.fields, id, { value, status: 'confirmed', confidence: 'high' }) })),
+  // A manual edit only corrects the value — it does NOT confirm the field.
+  // Confirmation stays an explicit, separate action.
+  editField: (id, value) => set((s) => ({ fields: patch(s.fields, id, { value }) })),
 
   // Pick an intake-decision verdict. "Not decided" reopens it for review; any real verdict confirms it.
   setDecision: (id, verdict) =>
