@@ -24,7 +24,7 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
   const isConflict = field.status === 'conflict'
 
   return (
-    <div className={cn('border-l-2 bg-surface', ACCENT[field.status] ?? 'border-l-border')}>
+    <div id={`field-${field.id}`} className={cn('border-l-2 bg-surface', ACCENT[field.status] ?? 'border-l-border')}>
       <button
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-canvas/60"
