@@ -13,6 +13,21 @@ type Step = 'upload' | 'detecting' | 'types' | 'details' | 'creating'
 const STEPS = ['Add documents', 'Detect types', 'Review details']
 const STEP_OF: Record<Step, number> = { upload: 0, detecting: 1, types: 1, details: 2, creating: 2 }
 
+const CASE_TYPES = [
+  'Motor Vehicle Collision',
+  'Trucking / Commercial Vehicle',
+  'Premises Liability (Slip & Fall)',
+  'Medical Malpractice',
+  'Product Liability',
+  'Wrongful Death',
+  'Pedestrian / Bicycle Accident',
+  'Dog Bite / Animal Attack',
+  'Nursing Home Negligence',
+  'Workers’ Compensation',
+  'General Negligence',
+  'Other',
+]
+
 function StepIndicator({ current }: { current: number }) {
   return (
     <div className="mt-4 flex items-center gap-2 text-[13px]">
@@ -194,7 +209,12 @@ export function NewCasePage() {
 
             <div className="mt-4 grid grid-cols-2 gap-4">
               <Field label="Case name" value={details.name} onChange={(v) => setDetails((d) => ({ ...d, name: v }))} />
-              <Field label="Case type" value={details.caseType} onChange={(v) => setDetails((d) => ({ ...d, caseType: v }))} />
+              <SelectField
+                label="Case type"
+                value={details.caseType}
+                options={CASE_TYPES}
+                onChange={(v) => setDetails((d) => ({ ...d, caseType: v }))}
+              />
               <Field label="State of incident" value={details.state} onChange={(v) => setDetails((d) => ({ ...d, state: v }))} />
               <Field label="Date of incident" value={details.doi} onChange={(v) => setDetails((d) => ({ ...d, doi: v }))} />
               <Field label="Plaintiff" value={details.plaintiff} onChange={(v) => setDetails((d) => ({ ...d, plaintiff: v }))} />
@@ -236,6 +256,35 @@ function Field({ label, value, onChange }: { label: string; value: string; onCha
         onChange={(e) => onChange(e.target.value)}
         className="mt-1 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-[14px] text-text outline-none focus:border-brand-blue"
       />
+    </label>
+  )
+}
+
+function SelectField({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: string[]
+  onChange: (v: string) => void
+}) {
+  return (
+    <label className="block">
+      <span className="text-[12px] font-medium text-text-muted">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-1 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-[14px] text-text outline-none focus:border-brand-blue"
+      >
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
     </label>
   )
 }
