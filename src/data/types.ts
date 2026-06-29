@@ -27,6 +27,7 @@ export interface SmartField {
   confidence: Conf
   candidates: Candidate[] // 1 normally; 2+ when conflict
   citation: Citation | null // null only for missing/conflict-unresolved rows
+  sources?: Citation[] // multiple supporting documents (drives the source-panel accordion)
   caseSpecific?: boolean
   updated?: boolean // set by the PT-note smart trigger (moment 6)
 }

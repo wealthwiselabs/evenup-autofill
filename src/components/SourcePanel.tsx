@@ -1,26 +1,69 @@
-import { ExternalLink, FileText, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, ExternalLink, FileText, Pencil, X } from 'lucide-react'
+import type { Citation } from '../data/types'
+import { buildDocPage } from '../data/mockDocs'
 import { useCaseStore } from '../store/useCaseStore'
+import { cn } from '../lib/cn'
 
-// Right-hand drawer that shows a field's cited source for direct review.
-// Opened by clicking a row's document icon (SmartFieldRow → openSourcePanel).
+// Scrollable mock document page with the cited sentence highlighted in context.
+function DocView({ source, snippet }: { source: string; snippet: string }) {
+  const citedRef = useRef<HTMLParagraphElement>(null)
+  const { header, paragraphs } = buildDocPage(source, snippet)
+  useEffect(() => {
+    citedRef.current?.scrollIntoView({ block: 'center' })
+  }, [source, snippet])
+
+  return (
+    <div className="mt-2 max-h-[300px] overflow-y-auto rounded-md border border-border bg-canvas p-4 text-[13px] leading-relaxed">
+      <div className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-text-muted">{header}</div>
+      {paragraphs.map((p, i) =>
+        p.cited ? (
+          <p
+            key={i}
+            ref={citedRef}
+            className="my-1.5 rounded bg-warning-bg px-1.5 py-1 font-medium text-text ring-1 ring-warning-strong/40"
+          >
+            {p.text}
+          </p>
+        ) : (
+          <p key={i} className="my-1.5 text-text-muted">
+            {p.text}
+          </p>
+        ),
+      )}
+      <p className="mt-3 text-center text-[11px] italic text-text-muted">— illustrative document body —</p>
+    </div>
+  )
+}
+
 export function SourcePanel() {
   const fieldId = useCaseStore((s) => s.sourcePanelFieldId)
   const field = useCaseStore((s) => s.fields.find((f) => f.id === fieldId) ?? null)
   const close = useCaseStore((s) => s.closeSourcePanel)
   const confirmField = useCaseStore((s) => s.confirmField)
+  const editField = useCaseStore((s) => s.editField)
 
-  if (!field || !field.citation) return null
-  const { citation } = field
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [openIndex, setOpenIndex] = useState(0)
+
+  // Reset transient panel state whenever a different field is opened.
+  useEffect(() => {
+    setEditing(false)
+    setOpenIndex(0)
+  }, [fieldId])
+
+  if (!field) return null
+  const sources: Citation[] = field.sources?.length ? field.sources : field.citation ? [field.citation] : []
+  if (!sources.length) return null
   const canConfirm = field.status !== 'confirmed'
 
   return (
     <>
-      {/* backdrop */}
       <div className="fixed inset-0 z-40 bg-black/20" onClick={close} aria-hidden />
 
-      {/* drawer */}
       <aside
-        className="fixed right-0 top-0 z-50 flex h-full w-[400px] flex-col border-l border-border bg-surface shadow-xl"
+        className="fixed right-0 top-0 z-50 flex h-full w-[440px] flex-col border-l border-border bg-surface shadow-xl"
         role="dialog"
         aria-label={`Source for ${field.label}`}
       >
@@ -32,27 +75,87 @@ export function SourcePanel() {
         </header>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
-          <div className="text-[12px] uppercase tracking-wide text-text-muted">Field</div>
+          {/* FIELD — editable value */}
+          <div className="flex items-center justify-between">
+            <div className="text-[12px] uppercase tracking-wide text-text-muted">Field</div>
+            {!editing && (
+              <button
+                onClick={() => {
+                  setDraft(field.value)
+                  setEditing(true)
+                }}
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-brand-blue hover:underline"
+              >
+                <Pencil size={12} /> Edit
+              </button>
+            )}
+          </div>
           <div className="mt-0.5 text-[14px] font-semibold text-text">{field.label}</div>
-          <div className="mt-1 text-[14px] text-text">{field.value}</div>
 
-          <div className="mt-5 flex items-center gap-1.5 text-[13px] font-semibold text-brand-blue">
-            <FileText size={15} />
-            {citation.source} · {citation.page}
+          {editing ? (
+            <div className="mt-1.5">
+              <textarea
+                autoFocus
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                rows={4}
+                aria-label={`Edit ${field.label}`}
+                className="w-full resize-y rounded-md border border-brand-blue/50 bg-surface px-3 py-2 text-[14px] text-text outline-none focus:border-brand-blue"
+              />
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    editField(field.id, draft.trim() || field.value)
+                    setEditing(false)
+                  }}
+                  className="rounded-md bg-brand-blue px-3 py-1.5 text-[13px] font-medium text-white hover:bg-brand-blue/90"
+                >
+                  Save
+                </button>
+                <button onClick={() => setEditing(false)} className="text-[13px] text-text-muted hover:text-text">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-1 text-[14px] text-text">{field.value}</div>
+          )}
+
+          {/* SOURCES — accordion */}
+          <div className="mt-6 text-[12px] uppercase tracking-wide text-text-muted">
+            {sources.length > 1 ? `Sources (${sources.length})` : 'Source'}
           </div>
-
-          {/* simulated document snippet */}
-          <div className="mt-3 rounded-md border border-border bg-canvas p-4">
-            <div className="mb-2 text-[11px] uppercase tracking-wide text-text-muted">Cited passage</div>
-            <p className="text-[13px] italic leading-relaxed text-text">“{citation.snippet}”</p>
+          <div className="mt-2 space-y-2">
+            {sources.map((src, i) => {
+              const open = openIndex === i
+              return (
+                <div key={`${src.source}-${src.page}`} className="rounded-md border border-border">
+                  <button
+                    onClick={() => setOpenIndex(open ? -1 : i)}
+                    aria-expanded={open}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-[13px] font-semibold text-brand-blue"
+                  >
+                    <FileText size={14} className="shrink-0" />
+                    <span className="flex-1">
+                      {src.source} · {src.page}
+                    </span>
+                    <ChevronDown size={16} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
+                  </button>
+                  {open && (
+                    <div className="border-t border-border px-3 pb-3">
+                      <DocView source={src.source} snippet={src.snippet} />
+                      <button
+                        disabled
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] text-text-muted"
+                      >
+                        <ExternalLink size={14} /> Open full document
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
-
-          <button
-            disabled
-            className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] text-text-muted"
-          >
-            <ExternalLink size={14} /> Open full document
-          </button>
         </div>
 
         <footer className="border-t border-border px-5 py-4">

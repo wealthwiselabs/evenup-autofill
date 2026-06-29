@@ -71,13 +71,22 @@ export const intakeFields: SmartField[] = [
   // --- table fields ---
   f({ id: 'incident-summary', label: 'Incident Summary', section: 'Incident', stages: ['intake'], type: 'analysis',
       value: 'Rear-end MVC, I-95 SB, Miami-Dade FL, 05/17/2024; commercial tractor-trailer struck plaintiff at 58 mph (no braking 3.1s)', status: 'auto_accepted', confidence: 'high',
-      citation: { source: '01_Florida_Crash_Report', page: 'pp.1-2', snippet: 'Vehicle 2 (Freightliner Cascadia) struck Vehicle 1 from behind; 58 mph, no pre-impact braking' } }),
+      citation: { source: '01_Florida_Crash_Report', page: 'pp.1-2', snippet: 'Vehicle 2 (Freightliner Cascadia) struck Vehicle 1 from behind; 58 mph, no pre-impact braking' },
+      sources: [
+        { source: '01_Florida_Crash_Report', page: 'pp.1-2', snippet: 'Vehicle 2 (Freightliner Cascadia) struck Vehicle 1 from behind; 58 mph, no pre-impact braking' },
+        { source: '38_Vehicle_Expert_Report', page: 'p.2', snippet: 'ECM data: impact speed 58 mph; no pre-impact braking for 3.1 seconds' },
+      ] }),
   f({ id: 'injury-severity', label: 'Injury Severity', section: 'Injury', stages: ['intake', 'investigation'], type: 'analysis',
       value: 'Serious — cervical & lumbar disc bulges, L5-S1 annular tear, right-shoulder Type II SLAP tear; PTSD/MDD/GAD', status: 'auto_accepted', confidence: 'high',
       citation: { source: '04_ER_Record_2', page: 'p.3', snippet: 'Disc bulges cervical/lumbar; annular tear L5-S1; SLAP tear right shoulder' } }),
   f({ id: 'liability-conclusion', label: 'Liability Conclusion', section: 'Liability', stages: ['intake'], type: 'analysis',
       value: 'Defendant at fault (rear-end). Comparative fault ~80/20 (Qureshi/Lone Star) — verify impairment & equipment evidence', status: 'needs_review', confidence: 'medium',
-      citation: { source: '44_Deposition_Transcript_Samir_Qureshi', page: 'p.6', snippet: 'Driver impairment (BAC 0.06%, THC+), cell-phone use, brakes overdue; 80/20 split proposed' } }),
+      citation: { source: '44_Deposition_Transcript_Samir_Qureshi', page: 'p.6', snippet: 'Driver impairment (BAC 0.06%, THC+), cell-phone use, brakes overdue; 80/20 split proposed' },
+      sources: [
+        { source: '44_Deposition_Transcript_Samir_Qureshi', page: 'p.6', snippet: 'Driver impairment (BAC 0.06%, THC+), cell-phone use, brakes overdue; 80/20 split proposed' },
+        { source: '01_Florida_Crash_Report', page: 'p.3', snippet: 'Citation issued to Driver 2 for following too closely' },
+        { source: '38_Vehicle_Expert_Report', page: 'p.2', snippet: 'Brakes ~9,247 miles overdue; vehicle overloaded ~1,200 lbs above legal weight' },
+      ] }),
   f({ id: 'defendant-commercial', label: 'Defendant Commercial Entity', section: 'Liability', stages: ['intake'], type: 'fact', caseSpecific: true,
       value: 'Yes — commercial tractor-trailer (2021 Freightliner Cascadia, 53-ft); Lone Star Logistics, LLC', status: 'auto_accepted', confidence: 'high',
       citation: { source: '31_b_responses_to_interrogatories_to_lone_star', page: 'p.1', snippet: 'Texas LLC, interstate freight; 2021 Freightliner Cascadia, 53-ft trailer' } }),
@@ -126,7 +135,12 @@ export const investigationFields: SmartField[] = [
       citation: { source: '06_Physical_Therapy_Records', page: 'p.8', snippet: '43 PT sessions; first session 06/25/2024; ER-to-therapy gap ~29 days' } }),
   f({ id: 'bad-facts', label: 'Bad Facts / Key Facts', section: 'Medical', stages: ['investigation'], type: 'analysis',
       value: 'Prior 2022 ankle fracture + concussion; cervical/lumbar degenerative changes pre-existing (05/17 imaging); IME calls findings mixed aggravation/new; ~29-day care gap; delayed PT (~38 days)', status: 'needs_review', confidence: 'medium',
-      citation: { source: '39_IME_Report', page: 'p.38', snippet: 'Degenerative changes may pre-date accident; L5-S1 annular tear the clearest acute finding' } }),
+      citation: { source: '39_IME_Report', page: 'p.38', snippet: 'Degenerative changes may pre-date accident; L5-S1 annular tear the clearest acute finding' },
+      sources: [
+        { source: '39_IME_Report', page: 'p.38', snippet: 'Degenerative changes may pre-date accident; L5-S1 annular tear the clearest acute finding' },
+        { source: '22_Prior_Unrelated_Injury_Medical_Bill', page: 'p.3', snippet: 'Fall from ladder 08/15/2022; bimalleolar ankle fracture (ORIF) + grade I concussion' },
+        { source: '04_ER_Record_2', page: 'p.3', snippet: 'Degenerative changes C5-C6 and L4-L5/L5-S1 noted on 05/17/2024 imaging' },
+      ] }),
 ]
 
 export const allFields: SmartField[] = [
