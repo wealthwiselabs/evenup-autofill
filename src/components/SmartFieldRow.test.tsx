@@ -19,6 +19,20 @@ describe('SmartFieldRow — citation peek (moment 2)', () => {
   })
 })
 
+describe('SmartFieldRow — inline edit', () => {
+  it('edits a field value inline and marks it confirmed', async () => {
+    const user = userEvent.setup()
+    render(<SmartFieldRow field={field('defendant-name')} />)
+    await user.click(screen.getByRole('button', { name: /edit value/i }))
+    const input = screen.getByRole('textbox', { name: /edit defendant name/i })
+    await user.clear(input)
+    await user.type(input, 'Lone Star Logistics, LLC')
+    await user.click(screen.getByRole('button', { name: /save/i }))
+    expect(field('defendant-name').value).toBe('Lone Star Logistics, LLC')
+    expect(field('defendant-name').status).toBe('confirmed')
+  })
+})
+
 describe('SmartFieldRow — conflict resolve (moment 3)', () => {
   it('pre-selects the highest-authority candidate and resolves to it', async () => {
     const user = userEvent.setup()

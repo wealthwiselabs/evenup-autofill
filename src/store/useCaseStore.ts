@@ -17,6 +17,7 @@ interface CaseState {
   sourcePanelFieldId: string | null // which field's source is open in the right side panel
   confirmField: (id: string) => void
   resolveConflict: (id: string, value: string) => void
+  editField: (id: string, value: string) => void
   bulkApprove: () => void
   advanceStage: () => void
   goToStage: (stage: Stage) => void
@@ -49,6 +50,10 @@ export const useCaseStore = create<CaseState>((set) => ({
 
   resolveConflict: (id, value) =>
     set((s) => ({ fields: patch(s.fields, id, { status: 'confirmed', value, confidence: 'high' }) })),
+
+  // A manual edit corrects the value and marks it user-verified (confirmed/high).
+  editField: (id, value) =>
+    set((s) => ({ fields: patch(s.fields, id, { value, status: 'confirmed', confidence: 'high' }) })),
 
   bulkApprove: () =>
     set((s) => ({
