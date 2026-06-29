@@ -20,11 +20,9 @@ function AdvanceOverlay() {
 }
 
 export function CasePage() {
-  const stage = useCaseStore((s) => s.currentStage)
-
   return (
     <AppShell>
-      {stage === 'investigation' && <WhatsNewDigest />}
+      <WhatsNewDigest />
       <FieldsPanel />
       <AdvanceOverlay />
       <AddDocumentModal />

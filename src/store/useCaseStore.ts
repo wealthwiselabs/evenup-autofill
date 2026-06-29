@@ -12,6 +12,7 @@ interface CaseState {
   autofillComplete: boolean
   ptNoteApplied: boolean
   justAdvanced: boolean
+  intakeDigestOpen: boolean // intake "what's new" summary visible (post-autofill arrival)
   advancing: boolean // true while the "extracting…" transition modal plays
   addDocOpen: boolean // true while the Add-document (upload + classify) modal is open
   expandedFieldId: string | null // which field row is expanded inline (lifted so the rail can expand it too)
@@ -29,6 +30,7 @@ interface CaseState {
   closeAddDocument: () => void
   runAutofill: () => void
   dismissWhatsNew: () => void
+  dismissIntakeDigest: () => void
   toggleExpanded: (id: string) => void
   setExpanded: (id: string | null) => void
   openSourcePanel: (id: string, index?: number) => void
@@ -46,6 +48,7 @@ export const useCaseStore = create<CaseState>((set) => ({
   autofillComplete: false,
   ptNoteApplied: false,
   justAdvanced: false,
+  intakeDigestOpen: true,
   advancing: false,
   addDocOpen: false,
   expandedFieldId: null,
@@ -84,6 +87,7 @@ export const useCaseStore = create<CaseState>((set) => ({
 
   runAutofill: () => set({ autofillComplete: true }),
   dismissWhatsNew: () => set({ justAdvanced: false }),
+  dismissIntakeDigest: () => set({ intakeDigestOpen: false }),
 
   toggleExpanded: (id) => set((s) => ({ expandedFieldId: s.expandedFieldId === id ? null : id })),
   setExpanded: (id) => set({ expandedFieldId: id }),
@@ -99,6 +103,7 @@ export const useCaseStore = create<CaseState>((set) => ({
       autofillComplete: false,
       ptNoteApplied: false,
       justAdvanced: false,
+      intakeDigestOpen: true,
       advancing: false,
       addDocOpen: false,
       expandedFieldId: null,
