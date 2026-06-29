@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useCaseStore } from '../store/useCaseStore'
-import { cleanFieldCount, fieldsForStage, groupBySection, needsReviewCount, sortNeedsFirst } from '../store/selectors'
+import { cleanFieldCount, fieldsForStage, groupBySection, needsReviewCount } from '../store/selectors'
 import { cn } from '../lib/cn'
 import { SmartFieldRow } from './SmartFieldRow'
 import { BulkApproveBar } from './BulkApproveBar'
@@ -53,7 +53,7 @@ export function FieldsPanel() {
           <div key={section} className="overflow-hidden rounded-lg border border-border bg-surface">
             <div className="border-b border-border px-4 py-2 text-[13px] font-bold text-text">{section}</div>
             <div className="divide-y divide-border-soft">
-              {sortNeedsFirst(grouped[section]).map((field) => (
+              {grouped[section].map((field) => (
                 <SmartFieldRow key={field.id} field={field} />
               ))}
             </div>

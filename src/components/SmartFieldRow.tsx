@@ -33,6 +33,7 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
   const resolveConflict = useCaseStore((s) => s.resolveConflict)
   const editField = useCaseStore((s) => s.editField)
   const setDecision = useCaseStore((s) => s.setDecision)
+  const editDecisionRationale = useCaseStore((s) => s.editDecisionRationale)
   const openSourcePanel = useCaseStore((s) => s.openSourcePanel)
   const isConflict = field.status === 'conflict'
 
@@ -41,7 +42,8 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
 
   // Decision fields render a structured verdict selector instead of free-text value.
   if (field.decision) {
-    const overrides = field.value !== field.decision.recommended
+    const decision = field.decision
+    const overrides = field.value !== decision.recommended
     return (
       <div id={`field-${field.id}`} className={cn('border-l-2 bg-surface', ACCENT[field.status] ?? 'border-l-border')}>
         <div className="flex items-stretch">
@@ -62,10 +64,50 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
                   </button>
                 ))}
                 <span className="text-[11px] text-text-muted">
-                  {overrides ? `· overrides AI (${field.decision.recommended})` : '· AI recommended'}
+                  {overrides ? `· overrides AI (${decision.recommended})` : '· AI recommended'}
                 </span>
               </div>
-              <p className="mt-1.5 text-[12px] text-text-muted">{field.decision.rationale}</p>
+              {editing ? (
+                <div className="mt-1.5">
+                  <textarea
+                    autoFocus
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    rows={3}
+                    aria-label="Edit decision reasoning"
+                    className="w-full resize-y rounded-md border border-brand-blue/50 bg-surface px-2.5 py-1.5 text-[12px] text-text outline-none focus:border-brand-blue"
+                  />
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        editDecisionRationale(field.id, draft.trim() || decision.rationale)
+                        setEditing(false)
+                      }}
+                      className="rounded-md bg-brand-blue px-2.5 py-1 text-[12px] font-medium text-white hover:bg-brand-blue/90"
+                    >
+                      Save
+                    </button>
+                    <button onClick={() => setEditing(false)} className="text-[12px] text-text-muted hover:text-text">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-1.5 flex items-start gap-1.5">
+                  <p className="text-[12px] text-text-muted">{decision.rationale}</p>
+                  <button
+                    onClick={() => {
+                      setDraft(decision.rationale)
+                      setEditing(true)
+                    }}
+                    aria-label="Edit reasoning"
+                    title="Edit reasoning"
+                    className="shrink-0 rounded p-0.5 text-text-muted hover:bg-canvas hover:text-text"
+                  >
+                    <Pencil size={12} />
+                  </button>
+                </div>
+              )}
             </div>
             <span className="w-20 shrink-0" />
             <span className="flex w-3 shrink-0 justify-center pt-1.5">

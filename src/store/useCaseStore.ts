@@ -22,6 +22,7 @@ interface CaseState {
   resolveConflict: (id: string, value: string) => void
   editField: (id: string, value: string) => void
   setDecision: (id: string, verdict: string) => void
+  editDecisionRationale: (id: string, rationale: string) => void
   bulkApprove: () => void
   advanceStage: () => void
   goToStage: (stage: Stage) => void
@@ -69,6 +70,11 @@ export const useCaseStore = create<CaseState>((set) => ({
   setDecision: (id, verdict) =>
     set((s) => ({
       fields: patch(s.fields, id, { value: verdict, status: verdict === 'Not decided' ? 'needs_review' : 'confirmed' }),
+    })),
+
+  editDecisionRationale: (id, rationale) =>
+    set((s) => ({
+      fields: s.fields.map((f) => (f.id === id && f.decision ? { ...f, decision: { ...f.decision, rationale } } : f)),
     })),
 
   bulkApprove: () =>

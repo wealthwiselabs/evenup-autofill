@@ -106,7 +106,7 @@ export const intakeFields: SmartField[] = [
   f({ id: 'highest-treatment', label: 'Highest Level of Treatment', section: 'Injury', stages: ['intake', 'investigation'], type: 'analysis',
       value: 'Interventional — cervical C6-C7 + lumbar epidural steroid injections; ACDF C5-C6 recommended (~$85,000 est., not yet performed)', status: 'auto_accepted', confidence: 'high',
       citation: { source: '08_Pain_Management_Records_2', page: 'p.3', snippet: 'Cervical ESI C6-C7 06/19/2024; ACDF C5-C6 recommended, est. $85,000' } }),
-  f({ id: 'sol-expiration', label: 'SOL Expiration', section: 'Decision', stages: ['intake'], type: 'fact',
+  f({ id: 'sol-expiration', label: 'SOL Expiration', section: 'Incident', stages: ['intake'], type: 'fact',
       value: '05/17/2026 (FL 2-yr SOL, post-2023 HB 837)', status: 'auto_accepted', confidence: 'high',
       citation: { source: '01_Florida_Crash_Report', page: 'p.1', snippet: 'computed from DOI 05/17/2024 (Florida 2-year PI SOL)' } }),
   f({ id: 'prior-injury', label: 'Prior Injury / Bad Fact', section: 'Injury', stages: ['intake'], type: 'analysis', caseSpecific: true,
