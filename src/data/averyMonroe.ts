@@ -83,8 +83,8 @@ export const intakeFields: SmartField[] = [
       citation: { source: '31_b_responses_to_interrogatories_to_lone_star', page: 'p.1', snippet: 'Texas LLC, interstate freight; 2021 Freightliner Cascadia, 53-ft trailer' } }),
   f({ id: POLICY_LIMIT_ID, label: 'Insurance — Policy Limit (BI)', section: 'Insurance', stages: ['intake'], type: 'fact',
       value: '$1,000,000 CSL + $5,000,000 umbrella (commercial)', status: 'auto_accepted', confidence: 'high',
-      citation: { source: 'Declarations_Page', page: 'p.1', snippet: '$1,000,000 combined single limit and $5,000,000 umbrella coverage' } }),
-  f({ id: POLICY_NUMBER_ID, label: 'Insurance — Plaintiff Policy Number (State Farm)', section: 'Insurance', stages: ['intake'], type: 'fact',
+      citation: { source: '31_b_responses_to_interrogatories_to_lone_star', page: 'p.3', snippet: '$1,000,000 combined single limit and $5,000,000 umbrella coverage' } }),
+  f({ id: POLICY_NUMBER_ID, label: 'Insurance — Plaintiff Policy # (State Farm)', section: 'Insurance', stages: ['intake'], type: 'fact',
       value: 'FL-M524-789-91-611', status: 'conflict', confidence: 'low', citation: null,
       candidates: [
         { value: 'FL-M524-789-91-611', source: '01_Florida_Crash_Report', page: 'p.1', authorityRank: 1,

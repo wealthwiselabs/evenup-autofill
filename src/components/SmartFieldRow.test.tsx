@@ -13,7 +13,7 @@ describe('SmartFieldRow — citation peek (moment 2)', () => {
     const user = userEvent.setup()
     render(<SmartFieldRow field={field(POLICY_LIMIT_ID)} />)
     await user.click(screen.getByRole('button', { name: /policy limit/i }))
-    expect(screen.getByText(/Declarations_Page/)).toBeInTheDocument()
+    expect(screen.getByText(/31_b_responses_to_interrogatories/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^confirm$/i }))
     expect(field(POLICY_LIMIT_ID).status).toBe('confirmed')
   })
@@ -23,7 +23,7 @@ describe('SmartFieldRow — conflict resolve (moment 3)', () => {
   it('pre-selects the highest-authority candidate and resolves to it', async () => {
     const user = userEvent.setup()
     render(<SmartFieldRow field={field(POLICY_NUMBER_ID)} />)
-    await user.click(screen.getByRole('button', { name: /policy number/i }))
+    await user.click(screen.getByRole('button', { name: /plaintiff policy/i }))
     // rank-1 candidate value is pre-selected
     const chosen = screen.getByRole('radio', { name: /FL-M524-789-91-611/ }) as HTMLInputElement
     expect(chosen.checked).toBe(true)
