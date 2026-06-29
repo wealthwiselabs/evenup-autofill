@@ -3,6 +3,8 @@ import type { CaseDoc, CaseHeader, SmartField } from './types'
 export const POLICY_NUMBER_ID = 'policy-number'
 export const POLICY_LIMIT_ID = 'policy-limit'
 export const PT_NOTE_UPDATED_IDS = ['early-medical-packet', 'highest-treatment', 'injury-severity']
+// Human labels for the fields the PT note refreshes (shown in the Add-document review step).
+export const PT_NOTE_LABELS = ['Injury Severity', 'Highest Level of Treatment', 'Early Medical Packet & Bills']
 
 // Real total in the EvenUp case file list; the entrance page shows a representative subset.
 export const TOTAL_FILE_COUNT = 36

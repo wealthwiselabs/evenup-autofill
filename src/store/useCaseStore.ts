@@ -13,6 +13,7 @@ interface CaseState {
   ptNoteApplied: boolean
   justAdvanced: boolean
   advancing: boolean // true while the "extracting…" transition modal plays
+  addDocOpen: boolean // true while the Add-document (upload + classify) modal is open
   expandedFieldId: string | null // which field row is expanded inline (lifted so the rail can expand it too)
   sourcePanelFieldId: string | null // which field's source is open in the right side panel
   sourcePanelIndex: number // which source in the panel accordion to expand first
@@ -24,6 +25,8 @@ interface CaseState {
   goToStage: (stage: Stage) => void
   setAdvancing: (advancing: boolean) => void
   applyPtNote: () => void
+  openAddDocument: () => void
+  closeAddDocument: () => void
   runAutofill: () => void
   dismissWhatsNew: () => void
   toggleExpanded: (id: string) => void
@@ -44,6 +47,7 @@ export const useCaseStore = create<CaseState>((set) => ({
   ptNoteApplied: false,
   justAdvanced: false,
   advancing: false,
+  addDocOpen: false,
   expandedFieldId: null,
   sourcePanelFieldId: null,
   sourcePanelIndex: 0,
@@ -75,6 +79,9 @@ export const useCaseStore = create<CaseState>((set) => ({
       fields: s.fields.map((f) => (PT_NOTE_UPDATED_IDS.includes(f.id) ? { ...f, updated: true } : f)),
     })),
 
+  openAddDocument: () => set({ addDocOpen: true }),
+  closeAddDocument: () => set({ addDocOpen: false }),
+
   runAutofill: () => set({ autofillComplete: true }),
   dismissWhatsNew: () => set({ justAdvanced: false }),
 
@@ -93,6 +100,7 @@ export const useCaseStore = create<CaseState>((set) => ({
       ptNoteApplied: false,
       justAdvanced: false,
       advancing: false,
+      addDocOpen: false,
       expandedFieldId: null,
       sourcePanelFieldId: null,
       sourcePanelIndex: 0,
