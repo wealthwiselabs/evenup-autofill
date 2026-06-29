@@ -32,7 +32,7 @@ All sources live in `/Users/esun/Library/CloudStorage/Dropbox/Career/Job_Search/
 **Audience:** EvenUp panel — HM (Director of Product), her boss (VP of Product), a peer PM. Not deeply technical. The prototype is **walked through live** and/or screenshotted into the deck.
 
 **The demo click-path narrative (the spine — rehearse this):**
-0. Click **＋ New Case** → the **New Case / AI Autofill** page: case documents already attached (real doc names) → click **✦ Run AI Autofill** → a short scripted progress pass ("18 fields from 12 documents") → lands on the populated Intake view. *(Shows the input → output: docs in, a cited case record out.)*
+0. Click **＋ New Case** → the **New Case / AI Autofill** page: case documents already attached (real doc names) → click **✦ Run AI Autofill** → a short scripted progress pass ("18 fields from 36 documents") → lands on the populated Intake view. *(Shows the input → output: docs in, a cited case record out.)*
 1. Open Avery Monroe → the **Intake & Screening field view**: most fields calm/auto-accepted with citations; a **"Needs review (3)"** cluster up top.
 2. Click **Policy Limit** → inline **citation peek** (dec-page snippet) → confirm in one click. *("Every value traces to a document — trust at a glance.")*
 3. Open the **Policy Number conflict** → two candidate values from two sources; source-authority picked the default; resolve. *("When docs disagree, resolution is deterministic and explainable.")*
@@ -144,7 +144,7 @@ Mirror EvenUp's real case view (PRD Appendix D assumptions + observed UI).
 | Component | Purpose / props |
 |---|---|
 | `NewCasePage` | Moment ⓪ entrance: shell + "New Case — Avery Monroe" card listing the case documents (real doc names from §6) already attached, a few animating `⟳ → ✓`; **`✦ Run AI Autofill ▸`** CTA + **Skip ▸**; on run, shows `AutofillProgress` then navigates to populated Intake |
-| `AutofillProgress` | scripted progress pass: shimmer / count-up to **"18 fields from 12 documents"**; pure animation over existing mock data (no real extraction); sets `autofillComplete` and routes to `/case/avery-monroe` |
+| `AutofillProgress` | scripted progress pass: shimmer / count-up to **"18 fields from 36 documents"**; pure animation over existing mock data (no real extraction); sets `autofillComplete` and routes to `/case/avery-monroe` |
 | `AppShell` | top bar (wordmark, search, avatar, **`＋ New Case`** button) + case header + stage pipeline + tabs + 2-col layout |
 | `StagePipeline` | the lead→resolution stepper; `currentStage`, `onAdvance()` |
 | `FieldsPanel` | renders grouped `SmartFieldRow`s for the current stage; `[All]/[Needs review]` filter; the bulk-approve bar |
@@ -193,7 +193,7 @@ interface SmartField {
 ```
 
 ### Real citation sources (use these doc names verbatim)
-`01_Florida_Crash_Report` · `02_EMS_Record` · `03_EMS_Bills` · `04_ER_Record_2` · `08_Pain_Management` · `13_Anesthesia` · `15_Surgical_Consult` · `22_Prior_Unrelated_Incident` · `30_Complaint` · `32_Interrogatories` · `42/43/44_Deposition` · `Declarations_Page` (dec page).
+`01_Florida_Crash_Report` · `02_EMS_Record` · `03_EMS_Bills` · `04_ER_Record_2` · `08_Pain_Management` · `13_Anesthesia` · `15_Surgical_Consult` · `22_Prior_Unrelated_Incident` · `30_Complaint` · `32_Interrogatories` · `42/43/44_Deposition` · `31_b_responses_to_interrogatories_to_lone_star` (defendant policy/limits). _(Corrected: there is no `Declarations_Page` in the real case files — see the §6 grounding note.)_
 
 ### Stage 1 — Intake & Screening fields
 | Field | Type | Value | Status | Conf | Citation |
@@ -202,7 +202,7 @@ interface SmartField {
 | Injury Severity | analysis | Serious — cervical injury; ACDF C5-C6 recommended | auto_accepted | high | 15_Surgical_Consult p.2 |
 | **Liability Conclusion** | analysis | Defendant at fault (rear-end; citation issued) | **needs_review** | medium | 01_Florida_Crash_Report p.3 |
 | Defendant Commercial Entity *(case-specific)* | fact | Yes — commercial vehicle (Lone Star Logistics); insurer Great West Casualty | auto_accepted | high | 32_Interrogatories p.1 |
-| Insurance — Policy Limit (BI) | fact | $1,000,000/person · $5,000,000/total (commercial) | auto_accepted | high | Declarations_Page p.1 |
+| Insurance — Policy Limit (BI) | fact | $1,000,000 CSL + $5,000,000 umbrella (commercial) | auto_accepted | high | 31_b_responses_to_interrogatories_to_lone_star p.3 |
 | **Insurance — Policy Number** | fact | **CONFLICT** (see below) | **conflict** | low | — |
 | Highest Level of Treatment | analysis | Surgical — ACDF C5-C6 recommended (~$85,000 est.) | auto_accepted | high | 15_Surgical_Consult p.1 |
 | SOL Expiration | fact (computed) | 05/17/2028 (FL 4-yr from DOI) | auto_accepted | high | computed · 01_Florida_Crash_Report (DOI) |
@@ -231,11 +231,11 @@ interface SmartField {
 
 ## 7. Screen-by-screen build (the 7 moments: ⓪ + ①–⑥)
 
-**⓪ New Case / AI Autofill (cold open, entrance page).** Reached via the shell's **`＋ New Case`** button (grounded in `Cases - EvenUp - new-case-creation.pdf`). `NewCasePage` shows a "New Case — Avery Monroe" card with the case documents already attached — use the **real doc names from §6** (`01_Florida_Crash_Report`, `02_EMS_Record`, `04_ER_Record_2`, `15_Surgical_Consult`, `Declarations_Page`, `32_Interrogatories`, …); a few rows animate `⟳ → ✓`. Click **`✦ Run AI Autofill ▸`** → `AutofillProgress` runs a brief scripted pass ("Extracting facts… 18 fields from 12 documents") → navigates to the populated Intake view (Moment ①). **Skip ▸** jumps straight to Intake. No real extraction — theater over `averyMonroe.ts`. *Shows the input→output story: documents in, a cited case record out.*
+**⓪ New Case / AI Autofill (cold open, entrance page).** Reached via the shell's **`＋ New Case`** button (grounded in `Cases - EvenUp - new-case-creation.pdf`). `NewCasePage` shows a "New Case — Avery Monroe" card with the case documents already attached — use the **real doc names from §6** (`01_Florida_Crash_Report`, `02_EMS_Record`, `04_ER_Record_2`, `05_ER_Bill`, `15_Surgical_Consult`, `31_b_responses_to_interrogatories_to_lone_star`, …); a few rows animate `⟳ → ✓`. Click **`✦ Run AI Autofill ▸`** → `AutofillProgress` runs a brief scripted pass ("Extracting facts… 18 fields from 36 documents") → navigates to the populated Intake view (Moment ①). **Skip ▸** jumps straight to Intake. No real extraction — theater over `averyMonroe.ts`. *Shows the input→output story: documents in, a cited case record out.*
 
 **① Intake field view (page 1, default state).** `AppShell` with stage = Intake. `FieldsPanel` renders Stage-1 fields grouped: **Incident · Injury · Liability · Insurance · Decision**. Top: **"Needs review (3)"** cluster (Liability Conclusion, Policy Number, Prior Injury) pinned above the calm/auto-accepted rest. Each row shows value + StatusChip + ConfidenceDot + a small source icon. Right rail visible.
 
-**② Citation peek (interaction on page 1).** Click **Insurance — Policy Limit** row → `SourcePeek` popover: snippet "Policy limit $1,000,000 per person… Great West Casualty" + `Declarations_Page · p.1` + **Confirm**. Confirm → row → `confirmed` (green check). *Verifying a fact takes one click, no doc-opening.*
+**② Citation peek (interaction on page 1).** Click **Insurance — Policy Limit** row → `SourcePeek` popover: snippet "$1,000,000 combined single limit and $5,000,000 umbrella coverage" + `31_b_responses_to_interrogatories_to_lone_star · p.3` + **Confirm**. Confirm → row → `confirmed` (green check). *Verifying a fact takes one click, no doc-opening.*
 
 **③ Conflict resolve (interaction on page 1).** Click **Insurance — Policy Number** (red conflict chip) → `ConflictResolver`: Candidate A (crash report, rank 1, pre-selected) vs Candidate B (ER record, rank 3); both with snippet + source. Note line: "Crash report outranks ER bill (source authority)." **Resolve** → field set to A, status `confirmed`.
 
@@ -249,7 +249,7 @@ interface SmartField {
 
 ## 8. Demo click-path (rehearse end-to-end)
 
-**Click ＋ New Case → Run AI Autofill** (docs in → "18 fields from 12 documents" → lands on Intake) → point out Needs review (3) → **click Policy Limit → confirm** → **click Policy Number → resolve conflict** → **Approve 14 clean fields** → **Advance stage** → read the "what's new" digest → **Simulate new PT note** → show only treatment fields update. ~3–4 minutes. *(For a cold start mid-deck, skip Moment ⓪ and open directly on Intake.)*
+**Click ＋ New Case → Run AI Autofill** (docs in → "18 fields from 36 documents" → lands on Intake) → point out Needs review (3) → **click Policy Limit → confirm** → **click Policy Number → resolve conflict** → **Approve 14 clean fields** → **Advance stage** → read the "what's new" digest → **Simulate new PT note** → show only treatment fields update. ~3–4 minutes. *(For a cold start mid-deck, skip Moment ⓪ and open directly on Intake.)*
 
 ---
 
