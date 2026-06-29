@@ -1,16 +1,20 @@
-import { ExternalLink, FileText } from 'lucide-react'
+import { CircleCheck, ExternalLink, FileText } from 'lucide-react'
 import type { Citation } from '../data/types'
 
-// Compact inline bar: a quick glance at the cited source + one-click Confirm.
-// "Review source" escalates to the side panel, which owns the full passage.
+// Compact inline bar. Unconfirmed: quick one-click Confirm. Confirmed: a "Confirmed"
+// state with a subtle Reopen. "Review source" escalates to the full side panel.
 export function SourcePeek({
   citation,
+  confirmed,
   onConfirm,
+  onReopen,
   onReviewSource,
   onClose,
 }: {
   citation: Citation
+  confirmed: boolean
   onConfirm: () => void
+  onReopen: () => void
   onReviewSource: () => void
   onClose: () => void
 }) {
@@ -21,12 +25,23 @@ export function SourcePeek({
         {citation.source} · {citation.page}
       </span>
       <div className="ml-auto flex items-center gap-3">
-        <button
-          onClick={onConfirm}
-          className="rounded-md bg-brand-blue px-3 py-1.5 text-[13px] font-medium text-white hover:bg-brand-blue/90"
-        >
-          Confirm
-        </button>
+        {confirmed ? (
+          <>
+            <span className="inline-flex items-center gap-1 text-[13px] font-medium text-success-fg">
+              <CircleCheck size={14} /> Confirmed
+            </span>
+            <button onClick={onReopen} className="text-[13px] text-text-muted hover:text-text">
+              Reopen
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={onConfirm}
+            className="rounded-md bg-brand-blue px-3 py-1.5 text-[13px] font-medium text-white hover:bg-brand-blue/90"
+          >
+            Confirm
+          </button>
+        )}
         <button
           onClick={onReviewSource}
           className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue hover:underline"

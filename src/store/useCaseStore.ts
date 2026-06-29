@@ -19,6 +19,7 @@ interface CaseState {
   sourcePanelFieldId: string | null // which field's source is open in the right side panel
   sourcePanelIndex: number // which source in the panel accordion to expand first
   confirmField: (id: string) => void
+  reopenField: (id: string) => void
   resolveConflict: (id: string, value: string) => void
   editField: (id: string, value: string) => void
   setDecision: (id: string, verdict: string) => void
@@ -58,6 +59,9 @@ export const useCaseStore = create<CaseState>((set) => ({
   sourcePanelIndex: 0,
 
   confirmField: (id) => set((s) => ({ fields: patch(s.fields, id, { status: 'confirmed' }) })),
+
+  // Pull a confirmed field back into the review queue.
+  reopenField: (id) => set((s) => ({ fields: patch(s.fields, id, { status: 'needs_review' }) })),
 
   resolveConflict: (id, value) =>
     set((s) => ({ fields: patch(s.fields, id, { status: 'confirmed', value, confidence: 'high' }) })),

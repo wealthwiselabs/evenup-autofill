@@ -44,6 +44,7 @@ export function SourcePanel() {
   const sourceIndex = useCaseStore((s) => s.sourcePanelIndex)
   const close = useCaseStore((s) => s.closeSourcePanel)
   const confirmField = useCaseStore((s) => s.confirmField)
+  const reopenField = useCaseStore((s) => s.reopenField)
   const resolveConflict = useCaseStore((s) => s.resolveConflict)
   const editField = useCaseStore((s) => s.editField)
 
@@ -204,7 +205,15 @@ export function SourcePanel() {
               Confirm value
             </button>
           ) : (
-            <div className="text-center text-[13px] font-medium text-success-fg">✓ Confirmed</div>
+            <div className="flex items-center justify-center gap-3 text-[13px]">
+              <span className="font-medium text-success-fg">✓ Confirmed</span>
+              <button
+                onClick={() => reopenField(field.id)}
+                className="text-text-muted hover:text-text"
+              >
+                Reopen
+              </button>
+            </div>
           )}
         </footer>
       </aside>

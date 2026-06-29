@@ -30,6 +30,7 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
   const toggleExpanded = useCaseStore((s) => s.toggleExpanded)
   const setExpanded = useCaseStore((s) => s.setExpanded)
   const confirmField = useCaseStore((s) => s.confirmField)
+  const reopenField = useCaseStore((s) => s.reopenField)
   const resolveConflict = useCaseStore((s) => s.resolveConflict)
   const editField = useCaseStore((s) => s.editField)
   const setDecision = useCaseStore((s) => s.setDecision)
@@ -237,8 +238,13 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
         <div className="px-4 pb-3">
           <SourcePeek
             citation={field.citation}
+            confirmed={field.status === 'confirmed'}
             onConfirm={() => {
               confirmField(field.id)
+              setExpanded(null)
+            }}
+            onReopen={() => {
+              reopenField(field.id)
               setExpanded(null)
             }}
             onReviewSource={() => {
