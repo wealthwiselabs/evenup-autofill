@@ -18,10 +18,11 @@ const ACCENT: Record<string, string> = {
 }
 
 const DECISION_OPTIONS = ['Not decided', 'Accept', 'Reject']
+// Selected verdict = solid, high-contrast fill; unselected = subtle outline.
 const VERDICT_STYLE: Record<string, string> = {
-  Accept: 'bg-success-bg text-success-fg ring-success-fg/40',
-  Reject: 'bg-danger-bg text-danger-fg ring-danger-fg/40',
-  'Not decided': 'bg-canvas text-text ring-border',
+  Accept: 'bg-success-fg text-white ring-success-fg',
+  Reject: 'bg-danger-fg text-white ring-danger-fg',
+  'Not decided': 'bg-text-muted text-white ring-text-muted',
 }
 
 export function SmartFieldRow({ field }: { field: SmartField }) {
@@ -54,7 +55,7 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
                     onClick={() => setDecision(field.id, opt)}
                     className={cn(
                       'rounded-full px-3 py-1 text-[12px] font-semibold ring-1',
-                      field.value === opt ? VERDICT_STYLE[opt] : 'bg-surface text-text-muted ring-border hover:bg-canvas',
+                      field.value === opt ? VERDICT_STYLE[opt] : 'bg-surface text-text ring-border hover:bg-canvas',
                     )}
                   >
                     {opt}

@@ -17,7 +17,11 @@ export function FieldsPanel() {
 
   const stageFields = fieldsForStage(fields, stage)
   const visible = filter === 'needs' ? stageFields.filter((f) => FLAGGED.has(f.status)) : stageFields
-  const groups = groupBySection(sortNeedsFirst(visible))
+  // Stable section order from the full stage field order (independent of status), so a row
+  // changing to needs-review never reorders whole sections (e.g. Decision stays at the bottom).
+  const sectionOrder = [...new Set(stageFields.map((f) => f.section))]
+  const grouped = groupBySection(visible)
+  const sections = sectionOrder.filter((s) => grouped[s]?.length)
   const cleanCount = cleanFieldCount(stageFields)
   const needsCount = needsReviewCount(stageFields)
 
@@ -45,11 +49,11 @@ export function FieldsPanel() {
       </div>
 
       <div className="space-y-4">
-        {Object.entries(groups).map(([section, rows]) => (
+        {sections.map((section) => (
           <div key={section} className="overflow-hidden rounded-lg border border-border bg-surface">
             <div className="border-b border-border px-4 py-2 text-[13px] font-bold text-text">{section}</div>
             <div className="divide-y divide-border-soft">
-              {rows.map((field) => (
+              {sortNeedsFirst(grouped[section]).map((field) => (
                 <SmartFieldRow key={field.id} field={field} />
               ))}
             </div>
