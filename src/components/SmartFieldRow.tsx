@@ -121,6 +121,7 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
               resolveConflict(field.id, value)
               setExpanded(null)
             }}
+            onViewSource={(i) => openSourcePanel(field.id, i)}
             onClose={() => setExpanded(null)}
           />
         </div>

@@ -5,6 +5,8 @@ import { buildDocPage } from '../data/mockDocs'
 import { useCaseStore } from '../store/useCaseStore'
 import { cn } from '../lib/cn'
 
+type SourceItem = Citation & { value?: string; authorityRank?: number }
+
 // Scrollable mock document page with the cited sentence highlighted in context.
 function DocView({ source, snippet }: { source: string; snippet: string }) {
   const citedRef = useRef<HTMLParagraphElement>(null)
@@ -14,7 +16,7 @@ function DocView({ source, snippet }: { source: string; snippet: string }) {
   }, [source, snippet])
 
   return (
-    <div className="mt-2 max-h-[300px] overflow-y-auto rounded-md border border-border bg-canvas p-4 text-[13px] leading-relaxed">
+    <div className="mt-2 max-h-[280px] overflow-y-auto rounded-md border border-border bg-canvas p-4 text-[13px] leading-relaxed">
       <div className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-text-muted">{header}</div>
       {paragraphs.map((p, i) =>
         p.cited ? (
@@ -39,23 +41,34 @@ function DocView({ source, snippet }: { source: string; snippet: string }) {
 export function SourcePanel() {
   const fieldId = useCaseStore((s) => s.sourcePanelFieldId)
   const field = useCaseStore((s) => s.fields.find((f) => f.id === fieldId) ?? null)
+  const sourceIndex = useCaseStore((s) => s.sourcePanelIndex)
   const close = useCaseStore((s) => s.closeSourcePanel)
   const confirmField = useCaseStore((s) => s.confirmField)
+  const resolveConflict = useCaseStore((s) => s.resolveConflict)
   const editField = useCaseStore((s) => s.editField)
 
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
-  const [openIndex, setOpenIndex] = useState(0)
+  const [openIndex, setOpenIndex] = useState(sourceIndex)
 
-  // Reset transient panel state whenever a different field is opened.
+  // Reset transient panel state whenever a different field (or target source) is opened.
   useEffect(() => {
     setEditing(false)
-    setOpenIndex(0)
-  }, [fieldId])
+    setOpenIndex(sourceIndex)
+  }, [fieldId, sourceIndex])
 
   if (!field) return null
-  const sources: Citation[] = field.sources?.length ? field.sources : field.citation ? [field.citation] : []
-  if (!sources.length) return null
+  const isConflict = field.status === 'conflict'
+  const items: SourceItem[] = field.sources?.length
+    ? field.sources
+    : isConflict
+      ? [...field.candidates]
+          .sort((a, b) => a.authorityRank - b.authorityRank)
+          .map((c) => ({ source: c.source, page: c.page, snippet: c.snippet, value: c.value, authorityRank: c.authorityRank }))
+      : field.citation
+        ? [field.citation]
+        : []
+  if (!items.length) return null
   const canConfirm = field.status !== 'confirmed'
 
   return (
@@ -68,7 +81,7 @@ export function SourcePanel() {
         aria-label={`Source for ${field.label}`}
       >
         <header className="flex items-center justify-between border-b border-border px-5 py-4">
-          <div className="text-[13px] font-bold text-text">Source</div>
+          <div className="text-[13px] font-bold text-text">{isConflict ? 'Resolve conflict' : 'Source'}</div>
           <button onClick={close} aria-label="Close source panel" className="text-text-muted hover:text-text">
             <X size={18} />
           </button>
@@ -121,15 +134,15 @@ export function SourcePanel() {
             <div className="mt-1 text-[14px] text-text">{field.value}</div>
           )}
 
-          {/* SOURCES — accordion */}
+          {/* SOURCES / candidates — accordion */}
           <div className="mt-6 text-[12px] uppercase tracking-wide text-text-muted">
-            {sources.length > 1 ? `Sources (${sources.length})` : 'Source'}
+            {isConflict ? `Conflicting sources (${items.length})` : items.length > 1 ? `Sources (${items.length})` : 'Source'}
           </div>
           <div className="mt-2 space-y-2">
-            {sources.map((src, i) => {
+            {items.map((src, i) => {
               const open = openIndex === i
               return (
-                <div key={`${src.source}-${src.page}`} className="rounded-md border border-border">
+                <div key={`${src.source}-${src.page}-${i}`} className="rounded-md border border-border">
                   <button
                     onClick={() => setOpenIndex(open ? -1 : i)}
                     aria-expanded={open}
@@ -139,17 +152,34 @@ export function SourcePanel() {
                     <span className="flex-1">
                       {src.source} · {src.page}
                     </span>
+                    {src.authorityRank != null && (
+                      <span className="shrink-0 rounded bg-canvas px-1.5 py-0.5 text-[11px] font-normal text-text-muted">
+                        authority #{src.authorityRank}
+                      </span>
+                    )}
                     <ChevronDown size={16} className={cn('shrink-0 transition-transform', open && 'rotate-180')} />
                   </button>
                   {open && (
                     <div className="border-t border-border px-3 pb-3">
                       <DocView source={src.source} snippet={src.snippet} />
-                      <button
-                        disabled
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] text-text-muted"
-                      >
-                        <ExternalLink size={14} /> Open full document
-                      </button>
+                      {isConflict && src.value ? (
+                        <button
+                          onClick={() => {
+                            resolveConflict(field.id, src.value!)
+                            close()
+                          }}
+                          className="mt-2 w-full rounded-md bg-brand-blue px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-blue/90"
+                        >
+                          Use this value: {src.value}
+                        </button>
+                      ) : (
+                        <button
+                          disabled
+                          className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[13px] text-text-muted"
+                        >
+                          <ExternalLink size={14} /> Open full document
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -159,7 +189,11 @@ export function SourcePanel() {
         </div>
 
         <footer className="border-t border-border px-5 py-4">
-          {canConfirm ? (
+          {isConflict ? (
+            <p className="text-center text-[12px] text-text-muted">
+              Higher authority outranks lower — review a source and pick “Use this value”.
+            </p>
+          ) : canConfirm ? (
             <button
               onClick={() => {
                 confirmField(field.id)

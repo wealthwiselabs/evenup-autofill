@@ -15,6 +15,7 @@ interface CaseState {
   advancing: boolean // true while the "extracting…" transition modal plays
   expandedFieldId: string | null // which field row is expanded inline (lifted so the rail can expand it too)
   sourcePanelFieldId: string | null // which field's source is open in the right side panel
+  sourcePanelIndex: number // which source in the panel accordion to expand first
   confirmField: (id: string) => void
   resolveConflict: (id: string, value: string) => void
   editField: (id: string, value: string) => void
@@ -27,7 +28,7 @@ interface CaseState {
   dismissWhatsNew: () => void
   toggleExpanded: (id: string) => void
   setExpanded: (id: string | null) => void
-  openSourcePanel: (id: string) => void
+  openSourcePanel: (id: string, index?: number) => void
   closeSourcePanel: () => void
   reset: () => void
 }
@@ -45,6 +46,7 @@ export const useCaseStore = create<CaseState>((set) => ({
   advancing: false,
   expandedFieldId: null,
   sourcePanelFieldId: null,
+  sourcePanelIndex: 0,
 
   confirmField: (id) => set((s) => ({ fields: patch(s.fields, id, { status: 'confirmed' }) })),
 
@@ -79,7 +81,7 @@ export const useCaseStore = create<CaseState>((set) => ({
   toggleExpanded: (id) => set((s) => ({ expandedFieldId: s.expandedFieldId === id ? null : id })),
   setExpanded: (id) => set({ expandedFieldId: id }),
 
-  openSourcePanel: (id) => set({ sourcePanelFieldId: id }),
+  openSourcePanel: (id, index = 0) => set({ sourcePanelFieldId: id, sourcePanelIndex: index }),
   closeSourcePanel: () => set({ sourcePanelFieldId: null }),
 
   reset: () =>
@@ -93,5 +95,6 @@ export const useCaseStore = create<CaseState>((set) => ({
       advancing: false,
       expandedFieldId: null,
       sourcePanelFieldId: null,
+      sourcePanelIndex: 0,
     }),
 }))
