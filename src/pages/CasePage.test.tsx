@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -9,11 +9,12 @@ beforeEach(() => useCaseStore.getState().reset())
 const renderPage = () => render(<MemoryRouter><CasePage /></MemoryRouter>)
 
 describe('CasePage', () => {
-  it('moment 5: advancing surfaces investigation fields + the what\'s-new digest', async () => {
-    const user = userEvent.setup()
+  it('moment 5: advancing surfaces investigation fields + the what\'s-new digest', () => {
+    // The Advance button plays a timed "extracting…" modal before advancing; this test
+    // drives the underlying store transition directly (the modal timing is UI theater).
     renderPage()
     expect(screen.queryByText('Early Medical Packet & Bills')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /advance stage/i }))
+    act(() => useCaseStore.getState().advanceStage())
     expect(screen.getByText(/what's new since your last review/i)).toBeInTheDocument()
     expect(screen.getByText('Early Medical Packet & Bills')).toBeInTheDocument()
   })

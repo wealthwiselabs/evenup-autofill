@@ -3,16 +3,15 @@ import { Plus, Search } from 'lucide-react'
 import { Logo } from './Logo'
 import { StagePipeline } from './StagePipeline'
 import { RightRail } from './RightRail'
+import { SourcePanel } from './SourcePanel'
 import { caseHeader } from '../data/averyMonroe'
 
-// Grounded tabs: Overview · Timeline (87) · Medical Bills · Agents · AI Playbooks · Activity
-// "Documents" tab from the brief is replaced per grounded-UI corrections.
+// Grounded tabs: Overview · Timeline (87) · Medical Bills · Agents · Activity
 const TABS: { label: string; badge?: number }[] = [
   { label: 'Overview' },
   { label: 'Timeline', badge: 87 },
   { label: 'Medical Bills' },
   { label: 'Agents' },
-  { label: 'AI Playbooks' },
   { label: 'Activity' },
 ]
 
@@ -76,6 +75,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1">{children}</div>
         <RightRail />
       </main>
+
+      {/* right-hand source review drawer (opened by clicking a row's document icon) */}
+      <SourcePanel />
     </div>
   )
 }

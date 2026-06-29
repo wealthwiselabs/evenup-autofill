@@ -15,6 +15,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 export function RightRail() {
   const fields = useCaseStore((s) => s.fields)
   const stage = useCaseStore((s) => s.currentStage)
+  const setExpanded = useCaseStore((s) => s.setExpanded)
   const stageFields = fieldsForStage(fields, stage)
   const flagged = stageFields.filter((f) => FLAGGED.has(f.status))
 
@@ -29,6 +30,7 @@ export function RightRail() {
                 href={`#field-${f.id}`}
                 onClick={(e) => {
                   e.preventDefault()
+                  setExpanded(f.id)
                   document.getElementById(`field-${f.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
                 }}
                 className="text-brand-blue hover:underline"

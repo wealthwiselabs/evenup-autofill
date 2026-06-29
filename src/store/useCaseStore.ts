@@ -8,16 +8,26 @@ const seed = (): SmartField[] => allFields.map((f) => ({ ...f, candidates: f.can
 interface CaseState {
   fields: SmartField[]
   currentStage: Stage
+  maxStageReached: Stage // furthest stage advanced to (enables clicking back to earlier stages)
   autofillComplete: boolean
   ptNoteApplied: boolean
   justAdvanced: boolean
+  advancing: boolean // true while the "extracting…" transition modal plays
+  expandedFieldId: string | null // which field row is expanded inline (lifted so the rail can expand it too)
+  sourcePanelFieldId: string | null // which field's source is open in the right side panel
   confirmField: (id: string) => void
   resolveConflict: (id: string, value: string) => void
   bulkApprove: () => void
   advanceStage: () => void
+  goToStage: (stage: Stage) => void
+  setAdvancing: (advancing: boolean) => void
   applyPtNote: () => void
   runAutofill: () => void
   dismissWhatsNew: () => void
+  toggleExpanded: (id: string) => void
+  setExpanded: (id: string | null) => void
+  openSourcePanel: (id: string) => void
+  closeSourcePanel: () => void
   reset: () => void
 }
 
@@ -27,9 +37,13 @@ const patch = (fields: SmartField[], id: string, change: Partial<SmartField>): S
 export const useCaseStore = create<CaseState>((set) => ({
   fields: seed(),
   currentStage: 'intake',
+  maxStageReached: 'intake',
   autofillComplete: false,
   ptNoteApplied: false,
   justAdvanced: false,
+  advancing: false,
+  expandedFieldId: null,
+  sourcePanelFieldId: null,
 
   confirmField: (id) => set((s) => ({ fields: patch(s.fields, id, { status: 'confirmed' }) })),
 
@@ -41,7 +55,12 @@ export const useCaseStore = create<CaseState>((set) => ({
       fields: s.fields.map((f) => (f.status === 'auto_accepted' ? { ...f, status: 'confirmed' } : f)),
     })),
 
-  advanceStage: () => set({ currentStage: 'investigation', justAdvanced: true }),
+  advanceStage: () => set({ currentStage: 'investigation', maxStageReached: 'investigation', justAdvanced: true }),
+
+  // Manual stage navigation (e.g. clicking a completed pill to go back) — no "what's new" digest.
+  goToStage: (stage) => set({ currentStage: stage, justAdvanced: false }),
+
+  setAdvancing: (advancing) => set({ advancing }),
 
   applyPtNote: () =>
     set((s) => ({
@@ -51,6 +70,23 @@ export const useCaseStore = create<CaseState>((set) => ({
 
   runAutofill: () => set({ autofillComplete: true }),
   dismissWhatsNew: () => set({ justAdvanced: false }),
+
+  toggleExpanded: (id) => set((s) => ({ expandedFieldId: s.expandedFieldId === id ? null : id })),
+  setExpanded: (id) => set({ expandedFieldId: id }),
+
+  openSourcePanel: (id) => set({ sourcePanelFieldId: id }),
+  closeSourcePanel: () => set({ sourcePanelFieldId: null }),
+
   reset: () =>
-    set({ fields: seed(), currentStage: 'intake', autofillComplete: false, ptNoteApplied: false, justAdvanced: false }),
+    set({
+      fields: seed(),
+      currentStage: 'intake',
+      maxStageReached: 'intake',
+      autofillComplete: false,
+      ptNoteApplied: false,
+      justAdvanced: false,
+      advancing: false,
+      expandedFieldId: null,
+      sourcePanelFieldId: null,
+    }),
 }))
