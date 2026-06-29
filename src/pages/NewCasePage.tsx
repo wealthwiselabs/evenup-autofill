@@ -42,7 +42,7 @@ export function NewCasePage() {
             <ul className="mt-3 divide-y divide-border-soft">
               {documents.map((doc, i) => (
                 <li key={doc.name} className="flex items-center gap-2 py-2 text-[13px]">
-                  <FileText size={14} className="text-doc-icon" />
+                  <FileText size={14} className="text-brand-blue" />
                   <span className="text-text">{doc.name}</span>
                   {i >= PROCESSING_FROM ? (
                     <Loader2 size={14} className="ml-auto animate-spin text-text-muted" />
