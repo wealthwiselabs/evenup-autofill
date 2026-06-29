@@ -114,6 +114,52 @@ const TEMPLATES: Record<DocStyle, { header: string; lead: string[]; trail: strin
   },
 }
 
+// Document-type taxonomy + a keyword classifier (drives the New Case "detect types" step).
+export const DOC_TYPES = [
+  'Police / Crash Report',
+  'EMS / Pre-hospital Record',
+  'Emergency / ER Record',
+  'Medical Bill',
+  'Diagnostic Imaging',
+  'Pain Management Record',
+  'Physical Therapy / Treatment Note',
+  'Psychotherapy Record',
+  'Surgical / Orthopedic Record',
+  'Expert Report',
+  'IME Report',
+  'Deposition Transcript',
+  'Interrogatory Responses',
+  'Complaint / Pleading',
+  'Prior Medical Record',
+  'Other',
+]
+
+const TYPE_RULES: [RegExp, string][] = [
+  [/crash_report/i, 'Police / Crash Report'],
+  [/deposition/i, 'Deposition Transcript'],
+  [/interrogator/i, 'Interrogatory Responses'],
+  [/ime/i, 'IME Report'],
+  [/complaint/i, 'Complaint / Pleading'],
+  [/ems/i, 'EMS / Pre-hospital Record'],
+  [/_bill/i, 'Medical Bill'],
+  [/er_record|er_/i, 'Emergency / ER Record'],
+  [/pain/i, 'Pain Management Record'],
+  [/therapy/i, 'Physical Therapy / Treatment Note'],
+  [/imaging/i, 'Diagnostic Imaging'],
+  [/psychotherapy/i, 'Psychotherapy Record'],
+  [/surgical|orthopedic/i, 'Surgical / Orthopedic Record'],
+  [/expert/i, 'Expert Report'],
+  [/prior/i, 'Prior Medical Record'],
+]
+
+export function classifyDoc(source: string): { type: string; confidence: number } {
+  const match = TYPE_RULES.find(([re]) => re.test(source))
+  let sum = 0
+  for (let i = 0; i < source.length; i++) sum += source.charCodeAt(i)
+  // deterministic confidence: high for a keyword match, lower otherwise
+  return match ? { type: match[1], confidence: 90 + (sum % 9) } : { type: 'Other', confidence: 68 + (sum % 14) }
+}
+
 export function buildDocPage(source: string, citedSnippet: string): DocPageContent {
   const t = TEMPLATES[styleOf(source)]
   return {
