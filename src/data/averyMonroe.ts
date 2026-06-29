@@ -113,7 +113,11 @@ export const intakeFields: SmartField[] = [
       value: '08/15/2022 ladder fall (~8 ft): left ankle bimalleolar fracture (ORIF) + grade I concussion. Cervical C5-C6 changes on 05/17/2024 imaging are pre-existing degenerative (age-related)', status: 'needs_review', confidence: 'medium',
       citation: { source: '22_Prior_Unrelated_Injury_Medical_Bill', page: 'p.3', snippet: 'Fall from ladder 08/15/2022; closed bimalleolar fracture left ankle (Weber B), ORIF; grade I concussion' } }),
   f({ id: 'intake-decision', label: 'Intake Decision', section: 'Decision', stages: ['intake'], type: 'analysis',
-      value: 'Accept — strong liability, serious injuries, $1M CSL + $5M umbrella. Red flags: defendant BAC 0.06% + THC; full records pending', status: 'auto_accepted', confidence: 'high',
+      value: 'Accept', status: 'auto_accepted', confidence: 'high',
+      decision: {
+        recommended: 'Accept',
+        rationale: 'Strong liability, serious injuries, $1M CSL + $5M umbrella. Red flags: defendant BAC 0.06% + THC; full records pending.',
+      },
       citation: { source: '38_Vehicle_Expert_Report', page: 'p.47', snippet: 'Composite: liability strong for plaintiff; coverage adequate; records partial' } }),
 ]
 

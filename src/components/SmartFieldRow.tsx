@@ -17,6 +17,13 @@ const ACCENT: Record<string, string> = {
   missing: 'border-l-text-muted',
 }
 
+const DECISION_OPTIONS = ['Not decided', 'Accept', 'Reject']
+const VERDICT_STYLE: Record<string, string> = {
+  Accept: 'bg-success-bg text-success-fg ring-success-fg/40',
+  Reject: 'bg-danger-bg text-danger-fg ring-danger-fg/40',
+  'Not decided': 'bg-canvas text-text ring-border',
+}
+
 export function SmartFieldRow({ field }: { field: SmartField }) {
   const open = useCaseStore((s) => s.expandedFieldId === field.id)
   const toggleExpanded = useCaseStore((s) => s.toggleExpanded)
@@ -24,11 +31,67 @@ export function SmartFieldRow({ field }: { field: SmartField }) {
   const confirmField = useCaseStore((s) => s.confirmField)
   const resolveConflict = useCaseStore((s) => s.resolveConflict)
   const editField = useCaseStore((s) => s.editField)
+  const setDecision = useCaseStore((s) => s.setDecision)
   const openSourcePanel = useCaseStore((s) => s.openSourcePanel)
   const isConflict = field.status === 'conflict'
 
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(field.value)
+
+  // Decision fields render a structured verdict selector instead of free-text value.
+  if (field.decision) {
+    const overrides = field.value !== field.decision.recommended
+    return (
+      <div id={`field-${field.id}`} className={cn('border-l-2 bg-surface', ACCENT[field.status] ?? 'border-l-border')}>
+        <div className="flex items-stretch">
+          <div className="flex flex-1 items-start gap-3 px-4 py-3">
+            <span className="w-48 shrink-0 pt-1 text-[13px] text-text-muted">{field.label}</span>
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {DECISION_OPTIONS.map((opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => setDecision(field.id, opt)}
+                    className={cn(
+                      'rounded-full px-3 py-1 text-[12px] font-semibold ring-1',
+                      field.value === opt ? VERDICT_STYLE[opt] : 'bg-surface text-text-muted ring-border hover:bg-canvas',
+                    )}
+                  >
+                    {opt}
+                  </button>
+                ))}
+                <span className="text-[11px] text-text-muted">
+                  {overrides ? `· overrides AI (${field.decision.recommended})` : '· AI recommended'}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[12px] text-text-muted">{field.decision.rationale}</p>
+            </div>
+            <span className="w-20 shrink-0" />
+            <span className="flex w-3 shrink-0 justify-center pt-1.5">
+              <ConfidenceDot confidence={field.confidence} />
+            </span>
+            <span className="w-32 shrink-0 pt-1">
+              <StatusChip status={field.status} />
+            </span>
+          </div>
+          <div className="flex w-16 shrink-0 items-start justify-end gap-1 pr-3 pt-3">
+            <span className="flex w-5 justify-center">
+              {field.citation && (
+                <button
+                  onClick={() => openSourcePanel(field.id)}
+                  aria-label="View source"
+                  title="View source"
+                  className="rounded p-1 text-brand-blue hover:bg-brand-blue/10"
+                >
+                  <FileText size={15} />
+                </button>
+              )}
+            </span>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   const startEdit = () => {
     setDraft(field.value)

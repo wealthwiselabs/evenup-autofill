@@ -21,6 +21,7 @@ interface CaseState {
   confirmField: (id: string) => void
   resolveConflict: (id: string, value: string) => void
   editField: (id: string, value: string) => void
+  setDecision: (id: string, verdict: string) => void
   bulkApprove: () => void
   advanceStage: () => void
   goToStage: (stage: Stage) => void
@@ -63,6 +64,12 @@ export const useCaseStore = create<CaseState>((set) => ({
   // A manual edit corrects the value and marks it user-verified (confirmed/high).
   editField: (id, value) =>
     set((s) => ({ fields: patch(s.fields, id, { value, status: 'confirmed', confidence: 'high' }) })),
+
+  // Pick an intake-decision verdict. "Not decided" reopens it for review; any real verdict confirms it.
+  setDecision: (id, verdict) =>
+    set((s) => ({
+      fields: patch(s.fields, id, { value: verdict, status: verdict === 'Not decided' ? 'needs_review' : 'confirmed' }),
+    })),
 
   bulkApprove: () =>
     set((s) => ({
