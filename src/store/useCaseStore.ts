@@ -64,7 +64,21 @@ export const useCaseStore = create<CaseState>((set) => ({
   reopenField: (id) => set((s) => ({ fields: patch(s.fields, id, { status: 'needs_review' }) })),
 
   resolveConflict: (id, value) =>
-    set((s) => ({ fields: patch(s.fields, id, { status: 'confirmed', value, confidence: 'high' }) })),
+    set((s) => ({
+      fields: s.fields.map((f) => {
+        if (f.id !== id) return f
+        // Attach the chosen candidate's citation so the resolved field stays inspectable
+        // (doc icon + source peek); the panel still shows ALL candidates for comparison.
+        const chosen = f.candidates.find((c) => c.value === value)
+        return {
+          ...f,
+          value,
+          status: 'confirmed',
+          confidence: 'high',
+          citation: chosen ? { source: chosen.source, page: chosen.page, snippet: chosen.snippet } : f.citation,
+        }
+      }),
+    })),
 
   // A manual edit only corrects the value — it does NOT confirm the field.
   // Confirmation stays an explicit, separate action.

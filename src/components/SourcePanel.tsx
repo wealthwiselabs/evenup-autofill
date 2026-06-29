@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ExternalLink, FileText, Pencil, X } from 'lucide-react'
+import { ChevronDown, CircleCheck, ExternalLink, FileText, Pencil, X } from 'lucide-react'
 import type { Citation } from '../data/types'
 import { buildDocPage } from '../data/mockDocs'
 import { useCaseStore } from '../store/useCaseStore'
@@ -60,9 +60,11 @@ export function SourcePanel() {
 
   if (!field) return null
   const isConflict = field.status === 'conflict'
+  // Multi-candidate fields (conflicts — resolved or not) show ALL candidate documents so
+  // the user can compare what was chosen against the alternatives.
   const items: SourceItem[] = field.sources?.length
     ? field.sources
-    : isConflict
+    : field.candidates.length > 1
       ? [...field.candidates]
           .sort((a, b) => a.authorityRank - b.authorityRank)
           .map((c) => ({ source: c.source, page: c.page, snippet: c.snippet, value: c.value, authorityRank: c.authorityRank }))
@@ -163,16 +165,22 @@ export function SourcePanel() {
                   {open && (
                     <div className="border-t border-border px-3 pb-3">
                       <DocView source={src.source} snippet={src.snippet} />
-                      {isConflict && src.value ? (
-                        <button
-                          onClick={() => {
-                            resolveConflict(field.id, src.value!)
-                            close()
-                          }}
-                          className="mt-2 w-full rounded-md bg-brand-blue px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-blue/90"
-                        >
-                          Use this value: {src.value}
-                        </button>
+                      {src.value ? (
+                        !isConflict && src.value === field.value ? (
+                          <div className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-success-bg px-3 py-1.5 text-[13px] font-medium text-success-fg">
+                            <CircleCheck size={14} /> Current value: {src.value}
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => {
+                              resolveConflict(field.id, src.value!)
+                              close()
+                            }}
+                            className="mt-2 w-full rounded-md bg-brand-blue px-3 py-2 text-[13px] font-semibold text-white hover:bg-brand-blue/90"
+                          >
+                            Use this value: {src.value}
+                          </button>
+                        )
                       ) : (
                         <button
                           disabled
