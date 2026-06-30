@@ -1,5 +1,7 @@
 # EvenUp AI Autofill — Prototype
 
+**▶ Live demo: https://wealthwiselabs.github.io/evenup-autofill/**
+
 A 100% client-side React prototype for the EvenUp "AI Orchestration PM" case study. It demos **AI Autofill**: turning a pile of case documents into a structured case record where every field is a cited, confidence-scored fact, surfaced for the current stage, with deterministic conflict resolution and surgical refresh.
 
 - Full spec: [`Prototype_Spec.md`](./Prototype_Spec.md)
